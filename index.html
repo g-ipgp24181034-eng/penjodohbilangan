@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mari Kenali Penjodoh Bilangan</title>
+    <style>
+        /* 1. REKA BENTUK ASAS & LATAR BELAKANG */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #A2E4F6, #556B2F);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Animasi Zoo Bergerak Meriah */
+        .zoo-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 120px; 
+            opacity: 0.9;
+            animation: moveClouds linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { left: -300px; }
+            to { left: 110%; }
+        }
+
+        .animal {
+            position: absolute;
+            bottom: 30px;
+            font-size: 65px;
+            animation: jump 1.5s ease-in-out infinite;
+        }
+
+        @keyframes jump {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-60px) rotate(10deg); }
+        }
+
+        /* 2. KOTAK KANDUNGAN */
+        .container {
+            background: rgba(255, 255, 255, 0.94);
+            padding: 25px;
+            border-radius: 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            width: 85%;
+            max-width: 650px;
+            border: 8px solid #FFEB3B;
+            position: relative;
+            z-index: 10;
+        }
+
+        .box-style {
+            border: 4px solid #FF5722;
+            padding: 12px;
+            margin: 8px;
+            display: inline-block;
+            border-radius: 15px;
+            background: #FFFDE7;
+            font-weight: bold;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 8px;
+            transition: 0.2s;
+            box-shadow: 0 6px #1B5E20;
+        }
+
+        button:active {
+            box-shadow: 0 2px #1B5E20;
+            transform: translateY(4px);
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: #2196F3;
+            box-shadow: 0 6px #0D47A1;
+        }
+
+        /* 3. IMEJ & ANIMASI */
+        .q-img {
+            max-width: 250px;
+            max-height: 200px;
+            border: 5px solid #FFD700;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            background: white;
+        }
+
+        .small-img { width: 130px !important; } 
+
+        .blinking {
+            animation: blink 0.8s linear infinite;
+            color: #FF0000;
+            font-size: 30px;
+            text-shadow: 2px 2px #FFF;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* 4. FEEDBACK OVERLAY */
+        #feedback-overlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 5. KONFETTI */
+        #canvas-confetti {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* 6. PERBAIKAN RUANG HISTORY (SCROLLABLE) */
+        #history-section {
+            display: none; 
+            text-align: left; 
+            margin-top: 15px; 
+            height: 150px; /* Tinggi ditetapkan */
+            overflow-y: scroll; /* Paksa munculkan scrollbar jika panjang */
+            background: #fdfdfd; 
+            padding: 15px; 
+            border: 3px solid #ccc;
+            border-radius: 15px;
+        }
+
+        #list-history {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        #list-history li {
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-confetti"></canvas>
+
+    <div class="zoo-bg">
+        <div class="cloud" style="top:5%; animation-duration: 30s;">☁️</div>
+        <div class="cloud" style="top:20%; animation-duration: 20s;">☁️</div>
+        <div class="animal" style="left: 5%;">🦁</div>
+        <div class="animal" style="left: 20%; animation-delay: 0.2s;">🐘</div>
+        <div class="animal" style="left: 35%; animation-delay: 0.5s;">🦒</div>
+        <div class="animal" style="left: 50%; animation-delay: 0.1s;">🐒</div>
+        <div class="animal" style="left: 65%; animation-delay: 0.8s;">🦓</div>
+        <div class="animal" style="left: 80%; animation-delay: 0.4s;">🦘</div>
+    </div>
+
+    <div id="muka-depan" class="container">
+        <h1 style="color: #2E7D32; font-size: 38px; margin-bottom: 5px;">Mari Kenali Penjodoh Bilangan</h1>
+        <div class="box-style">Bahasa Melayu Tahun 2</div><br>
+        <div class="box-style">Disediakan oleh Cikgu Nashrah</div><br><br>
+        <button onclick="mulaKuiz()">MULA</button>
+    </div>
+
+    <div id="kuiz-container" class="container" style="display:none;">
+        <p><i>Sila pilih penjodoh bilangan yang sesuai berdasarkan gambar dan ayat yang diberikan.</i></p>
+        <h2 id="no-soalan" style="color: #FF5722;">Soalan 1</h2>
+        <img id="gambar-soalan" class="q-img" src="" alt="imej">
+        <h3 id="teks-soalan">Ayat soalan...</h3>
+        <div id="pilihan-jawapan"></div>
+    </div>
+
+    <div id="feedback-overlay">
+        <img id="feedback-img" src="" style="width:250px;">
+        <h1 id="feedback-msg" style="font-size: 35px;"></h1>
+        <button id="btn-feedback" onclick="tutupFeedback()">Seterusnya</button>
+    </div>
+
+    <div id="skrin-tamat" class="container" style="display:none;">
+        <img src="hebat.jpg" style="width:160px;">
+        <div id="skor-akhir" class="blinking"></div>
+        <br>
+        <textarea id="refleksi" rows="3" style="width:90%; border-radius: 10px; padding: 10px; font-family: sans-serif;" placeholder="Tulis refleksi anda di sini..."></textarea>
+        <br>
+        <button onclick="simpanRefleksi()" style="font-size:14px; padding:10px 20px;">Simpan Refleksi</button>
+        <button onclick="lihatHistory()" style="font-size:14px; padding:10px 20px;">Lihat refleksi terdahulu</button>
+        <button onclick="cetak()" style="background: #E91E63; font-size:14px; padding:10px 20px;">Cetak</button>
+        <br>
+        <button onclick="mulaKuiz()" style="background: #FF9800; font-size:14px; padding:10px 20px;">Ulang Kuiz</button>
+        <button onclick="location.reload()" style="background: #9C27B0; font-size:14px; padding:10px 20px;">Kembali ke Utama</button>
+        
+        <div id="history-section">
+            <strong>Sejarah Refleksi:</strong>
+            <ul id="list-history"></ul>
+        </div>
+    </div>
+
+    <audio id="snd-yeay" src="yeay.mp3"></audio>
+
+    <script>
+        const dataSoalan = [
+            {q: "Ibu membeli ____ surat khabar.", img: "senaskhah.jpg", opts: ["sekotak", "senaskah", "seekor"], ans: 1},
+            {q: "Ayah membawa ____ kasut baru.", img: "sepasangkasut.jpg", opts: ["sepasang", "sebilah", "sekuntum"], ans: 0},
+            {q: "Kakak memberi saya ____ bunga ros.", img: "sekuntum.jpg", opts: ["seekor", "sekuntum", "sekaki"], ans: 1},
+            {q: "Nuqma menulis menggunakan ____ pen.", img: "sebatang.jpg", opts: ["sebentuk", "sekotak", "sebatang"], ans: 2, small: true},
+            {q: "Pak Ali membeli ____ susu.", img: "susu.jpg", opts: ["sekotak", "seekor", "sebilah"], ans: 0},
+            {q: "Balqis membela ____ kucing.", img: "kucing.jpg", opts: ["sekuntum", "seekor", "sepasang"], ans: 1},
+            {q: "Sarah makan ____ roti.", img: "roti.jpg", opts: ["sekeping", "sepasang", "sekaki"], ans: 0},
+            {q: "Esther memotong daging dengan ____ pisau.", img: "pisau.jpg", opts: ["sebilah", "sekuntum", "seekor"], ans: 0},
+            {q: "Amirah memakai ____ cincin emas.", img: "cincin.jpg", opts: ["sebentuk", "sekaki", "seurat"], ans: 0},
+            {q: "Di pintu itu ada ____ payung.", img: "payung.jpg", opts: ["sekotak", "sekaki", "seekor"], ans: 1}
+        ];
+
+        let soalanSemasa = 0;
+        let skor = 0;
+        let sudahSalah = false;
+
+        function playCorrectSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.connect(g); g.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+            g.gain.setValueAtTime(0.3, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+            document.getElementById('snd-yeay').play().catch(()=>{});
+        }
+
+        function playWrongSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.connect(g); g.connect(ctx.destination);
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(200, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.3);
+            g.gain.setValueAtTime(0.2, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+        }
+
+        function playClick() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.connect(ctx.destination);
+            osc.frequency.setValueAtTime(1000, ctx.currentTime);
+            osc.start(); osc.stop(ctx.currentTime + 0.05);
+        }
+
+        const canvas = document.getElementById("canvas-confetti");
+        const ctxConfetti = canvas.getContext("2d");
+        let confettiPieces = [];
+
+        function createConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for (let i = 0; i < 100; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 10 + 5,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    speed: Math.random() * 5 + 2,
+                    angle: Math.random() * 6.28
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctxConfetti.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPieces.forEach((p, i) => {
+                p.y += p.speed;
+                p.x += Math.sin(p.angle) * 2;
+                ctxConfetti.fillStyle = p.color;
+                ctxConfetti.fillRect(p.x, p.y, p.size, p.size);
+                if (p.y > canvas.height) confettiPieces.splice(i, 1);
+            });
+            if (confettiPieces.length > 0) requestAnimationFrame(drawConfetti);
+        }
+
+        function mulaKuiz() {
+            playClick();
+            soalanSemasa = 0; skor = 0; sudahSalah = false;
+            document.getElementById('muka-depan').style.display = 'none';
+            document.getElementById('skrin-tamat').style.display = 'none';
+            document.getElementById('kuiz-container').style.display = 'block';
+            paparSoalan();
+        }
+
+        function paparSoalan() {
+            sudahSalah = false;
+            const data = dataSoalan[soalanSemasa];
+            document.getElementById('no-soalan').innerText = "Soalan " + (soalanSemasa + 1);
+            document.getElementById('teks-soalan').innerText = data.q;
+            const imgTag = document.getElementById('gambar-soalan');
+            imgTag.src = data.img;
+            if(data.small) imgTag.classList.add('small-img'); else imgTag.classList.remove('small-img');
+
+            const divJawapan = document.getElementById('pilihan-jawapan');
+            divJawapan.innerHTML = "";
+            data.opts.forEach((p, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = p;
+                btn.onclick = () => semakJawapan(idx);
+                divJawapan.appendChild(btn);
+            });
+        }
+
+        function semakJawapan(idx) {
+            const betul = dataSoalan[soalanSemasa].ans;
+            const overlay = document.getElementById('feedback-overlay');
+            const fImg = document.getElementById('feedback-img');
+            const fMsg = document.getElementById('feedback-msg');
+
+            if(idx === betul) {
+                if(!sudahSalah) skor++;
+                fImg.src = "tahniah.jpg";
+                fMsg.innerText = "Tahniah jawapan anda betul!";
+                fMsg.style.color = "green";
+                playCorrectSound();
+                createConfetti(); drawConfetti();
+                overlay.style.display = "flex";
+                overlay.dataset.status = "betul";
+            } else {
+                sudahSalah = true;
+                fImg.src = "sad.jpg";
+                fMsg.innerText = "Maaf, jawapan anda salah, sila cuba lagi!";
+                fMsg.style.color = "red";
+                playWrongSound();
+                overlay.style.display = "flex";
+                overlay.dataset.status = "salah";
+            }
+        }
+
+        function tutupFeedback() {
+            playClick();
+            const overlay = document.getElementById('feedback-overlay');
+            const status = overlay.dataset.status;
+            overlay.style.display = "none";
+            if(status === "betul") {
+                soalanSemasa++;
+                if(soalanSemasa < dataSoalan.length) paparSoalan();
+                else tamatKuiz();
+            }
+        }
+
+        function tamatKuiz() {
+            document.getElementById('kuiz-container').style.display = 'none';
+            document.getElementById('skrin-tamat').style.display = 'block';
+            document.getElementById('skor-akhir').innerText = `Tahniah anda berjaya menjawab ${skor}/10 soalan dengan betul!`;
+            createConfetti(); drawConfetti();
+        }
+
+        function simpanRefleksi() {
+            playClick();
+            const r = document.getElementById('refleksi').value;
+            if(!r.trim()) return alert("Sila taip sesuatu.");
+            let h = JSON.parse(localStorage.getItem('ref_data_final')) || [];
+            h.push(new Date().toLocaleString() + ": " + r);
+            localStorage.setItem('ref_data_final', JSON.stringify(h));
+            alert("Refleksi disimpan!");
+            document.getElementById('refleksi').value = "";
+        }
+
+        function lihatHistory() {
+            playClick();
+            const div = document.getElementById('history-section');
+            div.style.display = "block";
+            let h = JSON.parse(localStorage.getItem('ref_data_final')) || [];
+            document.getElementById('list-history').innerHTML = h.reverse().map(t => `<li>${t}</li>`).join('');
+            
+            // Auto scroll ke atas setiap kali buka history
+            div.scrollTop = 0;
+        }
+
+        function cetak() {
+            playClick();
+            window.open('Kuiz Menulis.pdf', '_blank');
+        }
+    </script>
+</body>
+</html>
